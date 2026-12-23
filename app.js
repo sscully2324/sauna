@@ -216,7 +216,7 @@
     if (fromAddress() !== next) { location.hash = next; }
     VIEWS.forEach(function (v) {
       $('view-' + v).hidden = v !== next;
-      if (v !== 'program') { $('tab-' + v).className = v === next || (v === 'session' && next === 'program') ? 'tab is-current' : 'tab'; $('tab-' + v).setAttribute('aria-pressed', String(v === next)); }
+      if (v !== 'program') { $('tab-' + v).className = v === next || (v === 'session' && next === 'program') ? 'tab is-current' : 'tab'; if (v === next) { $('tab-' + v).setAttribute('aria-current', 'page'); } else { $('tab-' + v).removeAttribute('aria-current'); } }
     });
     $('note').hidden = next !== 'session'; $('view-' + next).scrollTop = 0;
     if (next === 'history') { renderHistory(); }
