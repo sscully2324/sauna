@@ -21,7 +21,7 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 
 .top, .bottom { flex: none; padding: 0 28px; }
 .top { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-.tab { height: 60px; margin-right: 28px; color: #a99278; }
+.tab { min-width: 44px; height: 60px; margin-right: 28px; color: #a99278; }
 .tab.is-current { color: #f0dfc4; box-shadow: inset 0 -3px 0 #f5a53c; }
 .clock, .note { color: #a99278; }
 .clock { white-space: nowrap; }
@@ -31,7 +31,9 @@ button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 .player { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; margin: 4px 20px 10px 0; padding: 4px 4px 4px 20px; border-radius: 26px; background: #2b1d13; }
 .player-name { flex: 1 1 auto; min-width: 0; margin-right: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .small { display: inline-block; flex: none; height: 44px; padding: 0 14px; border-radius: 22px; color: #f5a53c; line-height: 44px; text-decoration: none; white-space: nowrap; }
-.small:active { background: #3d2a1c; }
+.small:active, .quiet:active, .next-plan:active, .day:active, .log-row:active { background: #3d2a1c; }
+.tab:active { color: #f0dfc4; }
+.choice.is-current:active, .day.is-current:active { background: #dd8f2a; }
 
 .session { flex: 1 1 0px; min-height: 0; width: 100%; max-width: 1500px; margin: 0 auto; display: flex; align-items: flex-start; justify-content: space-between; padding: 0 28px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .session > section { margin-top: auto; margin-bottom: auto; }

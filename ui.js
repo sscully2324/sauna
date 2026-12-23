@@ -16,6 +16,9 @@ window.SaunaUI = (function () {
     try { localStorage.setItem('sauna.' + key, JSON.stringify(value)); } catch (e) { saveFailed = true; }
   }
 
+  // iPhones only show a button's pressed look when the page listens for touches.
+  document.addEventListener('touchstart', function () {}, false);
+
   // One step per tap, then repeats while held.
   function repeatable(el, fn) {
     var timer = null, repeated = false, touchedAt = 0;

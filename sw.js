@@ -1,5 +1,5 @@
 /* Newest version when the network answers within 3 seconds, saved copy otherwise. */
-var CACHE = 'sauna-4', SOUNDS = 'sauna-sounds-1';
+var CACHE = 'sauna-5', SOUNDS = 'sauna-sounds-1';
 var FILES = ['./', 'style.css', 'core.js', 'ui.js', 'media.js', 'plan.js', 'extras.js', 'app.js', 'manifest.json',
   'fonts/barlow-300.woff', 'fonts/barlow-500.woff', 'icons/icon-180.png', 'icons/icon-192.png'];
 function quiet() {}
