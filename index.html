@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Session timer, preheat planner and sounds for an infrared sauna.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a110b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Sauna</title>
+<meta name="apple-mobile-web-app-title" content="Sauna">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-ready">
+<header class="top">
+  <nav class="tabs" aria-label="Views">
+    <button type="button" id="tab-session" class="tab is-current">Session</button>
+    <button type="button" id="tab-plan" class="tab">Plan</button>
+    <button type="button" id="tab-media" class="tab">Media</button>
+    <button type="button" id="tab-history" class="tab">History</button>
+  </nav>
+  <span id="clock" class="clock"></span>
+</header>
+<aside class="install" id="install" hidden>
+  <p id="install-text"></p>
+  <button type="button" class="small" id="install-go" hidden>Install</button>
+  <button type="button" class="small" id="install-close">Close</button>
+</aside>
+
+<main id="view-session" class="session">
+  <section class="side programs" id="programs" aria-label="Programs"></section>
+  <section class="side now" id="now" aria-live="polite">
+    <h1 id="now-name" class="now-name"></h1>
+    <p id="now-infrared"></p>
+    <p id="now-target"></p>
+    <p id="now-ends"></p>
+  </section>
+
+  <section class="dial" id="dial">
+    <svg id="ring" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    <div class="readout">
+      <div id="time" class="time" role="timer"></div>
+      <div id="time-note" class="time-note"></div>
+    </div>
+  </section>
+
+  <section class="side controls">
+    <div class="setup">
+      <div class="stepper" id="temp-stepper"></div>
+      <div class="stepper" id="min-stepper"></div>
+      <button type="button" id="start" class="primary">Start timer</button>
+      <button type="button" id="next-plan" class="next-plan" hidden></button>
+    </div>
+    <div class="running">
+      <button type="button" id="pause" class="primary"></button>
+      <button type="button" id="end" class="quiet"></button>
+    </div>
+    <div class="done">
+      <button type="button" id="again" class="primary">New session</button>
+    </div>
+  </section>
+</main>
+
+<main id="view-history" class="history" hidden>
+  <h1 id="week" class="week"></h1>
+  <div id="week-chart" class="week-chart" role="img" aria-label="Minutes for each of the last seven days"></div>
+  <p class="hint" id="history-hint">Tap a session to repeat or delete it.</p>
+  <ol id="log" class="log"></ol>
+  <section class="extras">
+    <h2>Share and back up</h2>
+    <p class="hint">History, plans and programs stay on this device. A backup moves them to another phone, or from your browser to the Home Screen version.</p>
+    <button type="button" class="choice" id="share-app">Share this app with family</button>
+    <button type="button" class="choice" id="backup">Save a backup</button>
+    <label class="choice file">Restore a backup<input type="file" id="restore" accept=".json,application/json"></label>
+    <p class="hint" id="extras-message" aria-live="polite"></p>
+  </section>
+</main>
+
+<main id="view-plan" class="page split" hidden>
+  <section class="column">
+    <h1>Plan a session</h1>
+    <label class="field"><span>Ready at</span><input type="time" id="plan-time" value="19:00"></label>
+    <label class="field"><span>Program</span><select id="plan-program"></select></label>
+    <div class="stepper" id="plan-target-stepper"></div>
+    <div class="stepper" id="room-stepper"></div>
+    <p class="hint">Pick days to repeat it, or none for just once.</p>
+    <div class="days" id="plan-days"></div>
+    <div class="preview" id="plan-preview" aria-live="polite"></div>
+    <button type="button" id="plan-save" class="primary">Save plan</button>
+  </section>
+  <section class="column">
+    <h2>Your plans</h2>
+    <p class="hint" id="plan-empty">Save a plan, then add it to your calendar to get a reminder when it&rsquo;s time to turn the heat on.</p>
+    <ol class="plans" id="plan-list"></ol>
+    <p class="hint" id="plan-help">Reminders come from your calendar. Deleting a plan here doesn&rsquo;t remove it from there.</p>
+    <h2>Want it to start by itself?</h2>
+    <p class="hint">The Sunlighten panel can do that. Open Schedule Sauna Session on the panel and use the heat-on time from your plan.</p>
+    <p class="hint">Leave the panel asleep, not shut down, or it won&rsquo;t start. It can schedule its built-in programs, but not custom ones.</p>
+  </section>
+</main>
+
+<main id="view-media" class="page split" hidden>
+  <section class="column">
+    <h1>Sounds</h1>
+    <div class="choices" id="sounds"></div>
+    <label class="choice file">Play my own music files<input type="file" id="files" accept="audio/*" multiple></label>
+    <h2>Hear it on the sauna speakers</h2>
+    <p class="hint">Plug your phone into the stereo&rsquo;s front jack and press SRC until it shows AUX.</p>
+  </section>
+  <section class="column">
+    <div id="streaming">
+      <h2>Music</h2>
+      <div class="choices" id="music-links"></div>
+      <h2>Shows and movies</h2>
+      <div class="choices" id="video-links"></div>
+      <p class="hint">Keep the screen outside the glass, away from the heat.</p>
+    </div>
+    <div id="too-old" hidden>
+      <h2>Netflix, Hulu and Spotify</h2>
+      <p class="hint">This tablet is too old for them. Open this page on a phone or iPad instead. The sounds here still work, and MX Player can play files from a USB drive.</p>
+    </div>
+  </section>
+</main>
+
+<main id="view-program" class="page" hidden>
+  <section class="column">
+    <h1 id="edit-title"></h1>
+    <label class="field"><span>Name</span><input type="text" id="edit-name" maxlength="40" placeholder="My program" autocomplete="off"></label>
+    <div class="stepper" id="edit-min-stepper"></div>
+    <div class="stepper" id="edit-temp-stepper"></div>
+    <div class="stepper" id="edit-far-stepper"></div>
+    <div class="stepper" id="edit-mid-stepper"></div>
+    <label class="field"><span>Near infrared</span><input type="checkbox" id="edit-near"></label>
+    <p class="hint">The heater levels are a note of what to enter under Adjust Heaters on the Sunlighten panel. This page can&rsquo;t set them.</p>
+    <button type="button" id="edit-save" class="primary">Save program</button>
+    <button type="button" id="edit-cancel" class="quiet">Cancel</button>
+    <button type="button" id="edit-delete" class="quiet warn">Delete program</button>
+  </section>
+</main>
+
+<footer class="bottom">
+  <div class="player" id="player" hidden>
+    <span class="player-name" id="player-name" aria-live="polite"></span>
+    <button type="button" class="small" id="player-toggle"></button>
+    <button type="button" class="small" id="player-next">Next</button>
+    <button type="button" class="small" id="player-stop">Stop</button>
+  </div>
+  <p class="note" id="note"></p>
+</footer>
+<script src="ui.js"></script>
+<script src="core.js"></script>
+<script src="media.js"></script>
+<script src="plan.js"></script>
+<script src="extras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
