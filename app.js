@@ -280,7 +280,10 @@
     var dx = p.clientX - box.left - box.width / 2, dy = p.clientY - box.top - box.height / 2;
     var r = Math.sqrt(dx * dx + dy * dy) / (box.width / 2);
     if (!dragging && (r < 0.6 || r > 1.05)) { return; }  // only the ring starts a drag
-    dragging = true; e.preventDefault();
+    // The page is already scrolling, so leave the time alone.
+    if (!dragging && e.cancelable === false) { return; }
+    dragging = true;
+    if (e.cancelable !== false) { e.preventDefault(); }
     setup.minutes = C.minutesFromPoint(dx, dy); render();
   }
   $('dial').addEventListener('mousedown', dialSet);

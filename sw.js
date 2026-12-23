@@ -1,5 +1,5 @@
 /* Newest version when the network answers within 3 seconds, saved copy otherwise. */
-var CACHE = 'sauna-2', SOUNDS = 'sauna-sounds-1';
+var CACHE = 'sauna-3', SOUNDS = 'sauna-sounds-1';
 var FILES = ['./', 'style.css', 'core.js', 'ui.js', 'media.js', 'plan.js', 'extras.js', 'app.js', 'manifest.json',
   'fonts/barlow-300.woff', 'fonts/barlow-500.woff', 'icons/icon-180.png', 'icons/icon-192.png'];
 function quiet() {}
@@ -7,6 +7,8 @@ self.addEventListener('install', function (e) {
   // 'reload' skips the browser's own cache, so one visit never mixes old and new files.
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }).then(function () { return caches.open(SOUNDS); }).then(function (c) {
+    return c.add('sounds/chime.m4a');  // the end-of-session chime has to work offline from the start
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
