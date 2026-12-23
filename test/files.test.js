@@ -13,5 +13,5 @@ test('every sound in the player has a file', () => {
     if (!/^[A-Z]/.test(m[1])) assert.ok(fs.existsSync(path.join(root, 'sounds', m[1] + '.m4a')), m[1]);
   }
   assert.ok(fs.existsSync(path.join(root, 'sounds/chime.m4a')));
-  assert.match(read('sw.js'), /c\.add\('sounds\/chime\.m4a'\)/, 'the chime must be saved for offline use');
+  assert.match(read('sw.js'), /saveSound\(new URL\('sounds\/chime\.m4a'/, 'the chime must be saved for offline use');
 });

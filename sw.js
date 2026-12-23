@@ -1,5 +1,5 @@
 /* Newest version when the network answers within 3 seconds, saved copy otherwise. */
-var CACHE = 'sauna-3', SOUNDS = 'sauna-sounds-1';
+var CACHE = 'sauna-4', SOUNDS = 'sauna-sounds-1';
 var FILES = ['./', 'style.css', 'core.js', 'ui.js', 'media.js', 'plan.js', 'extras.js', 'app.js', 'manifest.json',
   'fonts/barlow-300.woff', 'fonts/barlow-500.woff', 'icons/icon-180.png', 'icons/icon-192.png'];
 function quiet() {}
@@ -7,8 +7,8 @@ self.addEventListener('install', function (e) {
   // 'reload' skips the browser's own cache, so one visit never mixes old and new files.
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
-  }).then(function () { return caches.open(SOUNDS); }).then(function (c) {
-    return c.add('sounds/chime.m4a');  // the end-of-session chime has to work offline from the start
+  }).then(function () {
+    return saveSound(new URL('sounds/chime.m4a', location.href).href);  // has to work offline from the start
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
@@ -32,7 +32,12 @@ function piece(request, saved) {
 var saving = {};
 function saveSound(url) {
   if (saving[url]) { return saving[url]; }
-  saving[url] = caches.open(SOUNDS).then(function (c) { return c.add(url); }).catch(quiet).then(function () { delete saving[url]; });
+  // 'no-store' matters: the player is fetching pieces of the same file, and the browser's cache
+  // could hand one of those back instead of the whole sound. A failure is retried on the next play.
+  saving[url] = fetch(url, { cache: 'no-store' }).then(function (r) {
+    if (r.status !== 200) { return; }
+    return caches.open(SOUNDS).then(function (c) { return c.put(url, r); });
+  }).catch(quiet).then(function () { delete saving[url]; });
   return saving[url];
 }
 
@@ -40,11 +45,10 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) { return; }
   if (url.pathname.indexOf('/sounds/') >= 0) {
-    e.respondWith(caches.open(SOUNDS).then(function (c) { return c.match(url.href); }).then(function (saved) {
-      if (saved) { return piece(e.request, saved); }
-      saveSound(url.href);  // the first play streams, and saves a copy for next time
-      return fetch(e.request);
-    }));
+    var saved = caches.open(SOUNDS).then(function (c) { return c.match(url.href); });
+    e.respondWith(saved.then(function (hit) { return hit ? piece(e.request, hit) : fetch(e.request); }));
+    // The first play streams, and saves a copy for next time.
+    e.waitUntil(saved.then(function (hit) { return hit ? null : saveSound(url.href); }));
     return;
   }
   var fresh = fetch(e.request, { cache: 'no-cache' }).then(function (r) {
